@@ -2,20 +2,21 @@ package lib
 
 import (
 	"fmt"
-	"github.com/gobwas/glob"
-	htpasswd2 "github.com/tg123/go-htpasswd"
 	"log"
 	"net/http"
 	"strings"
+
+	"github.com/gobwas/glob"
+	htpasswd2 "github.com/tg123/go-htpasswd"
 )
 
 func BasicAuthHandler(expectedUsername, expectedPassword, htpasswd string, hostAllowList, pathAllowList []string) http.HandlerFunc {
-	parsedHostAllowList := make([]glob.Glob, 0, len(hostAllowList))
+	parsedHostAllowList := make([]*glob.Pattern, 0, len(hostAllowList))
 	for _, host := range hostAllowList {
 		parsedHostAllowList = append(parsedHostAllowList, glob.MustCompile(host))
 	}
 
-	parsedPathAllowList := make([]glob.Glob, 0, len(pathAllowList))
+	parsedPathAllowList := make([]*glob.Pattern, 0, len(pathAllowList))
 	for _, path := range pathAllowList {
 		parsedPathAllowList = append(parsedPathAllowList, glob.MustCompile(path))
 	}
