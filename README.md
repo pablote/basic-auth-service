@@ -13,9 +13,13 @@ All configuration is done using env vars. Check `.env` file for a sample configu
 * BASIC_AUTH_SERVICE_HOST_ALLOWLIST (optional, defaults to `*`): Comma separated list of hosts, on glob format, to which authentication will be applied. If the incoming host matches any it will be processed, if not the call will be allowed.
 * BASIC_AUTH_SERVICE_PATH_ALLOWLIST (optional, defaults to `*`): Comma separated list of paths, on glob format, to which authentication will be applied. If the incoming path matches any it will be processed, if not the call will be allowed.
 
-Sample Envoy config to use this service:
+## Envoy
 
-* On `http_filters`:
+Envoy sends a separate HTTP authorization request with the original method, host, path/query and selected headers, including `Authorization`. It omits the body because the handler only checks host and path patterns and calls `r.BasicAuth()`.
+
+On `200`, Envoy forwards the original request, including its full body, to the upstream. A `401` denies access.
+
+Under `http_filters`:
 
 ```yaml
   - name: envoy.filters.http.ext_authz
@@ -31,15 +35,10 @@ Sample Envoy config to use this service:
           allowed_upstream_headers:
             patterns:
               - exact: "x-auth-username"
-      include_peer_certificate: true
-      with_request_body:
-        max_request_bytes: 1024
-        allow_partial_message: true
-        pack_as_bytes: true
       transport_api_version: V3
 ```
 
-* On `clusters`:
+Under `clusters`:
 
 ```yaml
 - name: ext-authz
@@ -56,6 +55,22 @@ Sample Envoy config to use this service:
               address: basic-auth-service
               port_value: 10000
 ```
+
+### Optional: body-based authorization
+
+If a future policy needs the body (e.g. to check a JSON-RPC method), add this under `envoy.filters.http.ext_authz` → `typed_config`, alongside `http_service`:
+
+```yaml
+with_request_body:
+  max_request_bytes: 65536  # 64 KiB; adjust for your API
+  allow_partial_message: false
+# Only if the handler needs Content-Type:
+allowed_headers:
+  patterns:
+    - exact: "content-type"
+```
+
+Envoy buffers the body before the check and returns `413` above the limit. With `allow_partial_message: true`, the handler could see only a prefix while the upstream receives the full body. The handler must also parse the body and reject missing or invalid data.
 
 ## Docker
 
