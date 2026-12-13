@@ -1,11 +1,14 @@
 module basic-auth-service
 
-go 1.17
+go 1.26.8
 
 require (
-	github.com/GehirnInc/crypt v0.0.0-20200316065508-bb7000b8a962 // indirect
-	github.com/gobwas/glob v0.2.3 // indirect
-	github.com/joho/godotenv v1.4.0 // indirect
-	github.com/tg123/go-htpasswd v1.2.0 // indirect
-	golang.org/x/crypto v0.0.0-20190228161510-8dd112bcdc25 // indirect
+	github.com/gobwas/glob v1.1.0
+	github.com/joho/godotenv v1.5.1
+	github.com/tg123/go-htpasswd v1.2.5
+)
+
+require (
+	github.com/GehirnInc/crypt v0.0.0-20230320061759-8cc1b52080c5 // indirect
+	golang.org/x/crypto v0.61.0 // indirect
 )
